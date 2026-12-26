@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#020102" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>For Alin Syafirah Nurul Annisa</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #020102;
+    color: #fce6ee;
+    overflow: hidden;
+    touch-action: none;
+    font-family: "Courier New", Courier, "Lucida Console", monospace;
+  }
+
+  #scene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #020102;
+  }
+
+  .caption-layer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(18px, env(safe-area-inset-bottom, 18px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+    padding: 0 20px;
+  }
+
+  #dedication {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 2.0s cubic-bezier(0.22, 1, 0.36, 1), transform 2.0s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #dedication.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #dedication .name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(15px, 4.1vw, 20px);
+    letter-spacing: 0.04em;
+    color: rgba(246, 234, 238, 0.94);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+    line-height: 1.35;
+  }
+
+  #dedication .sub {
+    margin-top: 4px;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    text-transform: lowercase;
+    color: rgba(226, 174, 194, 0.74);
+  }
+
+  #replay-btn {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right, 16px));
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
+    background: none;
+    border: none;
+    color: rgba(186, 158, 166, 0.44);
+    font-family: inherit;
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    text-transform: lowercase;
+    padding: 8px 10px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease, color 0.3s ease;
+    z-index: 20;
+  }
+
+  #replay-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #replay-btn:active, #replay-btn:hover {
+    color: rgba(246, 214, 226, 0.9);
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="caption-layer">
+  <div id="dedication">
+    <div class="name">Alin Syafirah Nurul Annisa</div>
+    <div class="sub">happy birthday</div>
+  </div>
+</div>
+
+<button id="replay-btn" type="button" aria-label="Replay">replay</button>
+
+<script>
+(() => {
+  const ASCII_DATA = {"cat":{"cols":114,"rows":100,"cellAspect":0.74,"palette":[[243,239,235],[238,228,222],[239,211,212],[230,214,211],[234,200,204],[232,192,194],[225,203,201],[223,195,197],[228,186,188],[220,189,191],[223,176,178],[213,187,185],[209,175,174],[211,162,164],[197,168,169],[198,157,160],[197,139,144],[183,158,160],[179,146,149],[173,136,141],[172,124,131],[173,107,113],[159,127,135],[158,113,120],[150,120,130],[145,111,121],[162,87,94],[146,94,102],[141,101,110],[140,89,100],[131,101,107],[129,93,100],[126,90,95],[141,74,80],[128,78,87],[120,85,89],[119,78,83],[136,53,61],[119,64,71],[110,84,89],[108,75,77],[108,67,69],[100,72,75],[105,60,63],[95,63,66],[103,48,51],[95,52,55],[91,51,54],[84,52,55],[81,44,47],[97,22,28],[79,34,38],[72,30,30],[64,30,34],[62,22,22],[60,9,13],[46,26,26],[37,9,9],[43,0,0],[29,0,0],[24,0,0],[0,24,24],[0,0,24],[0,0,0]],"chars":"                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                             ..                                                                                   \n                         .:;;-==;,                                                                                \n                        ,;;--;-=+=:                                                                               \n                        ;;:;;;;-++=;.                                                                             \n                       .:::::;-=++==-,                                                                ,,          \n                       .:,,:::;;--===-,                                                               ::          \n                       ,,,,:::::::;----,             ,:,.,::,,,:,,,,:,,,,:;;.                         :;::,,      \n                       ,,,,:::;;;;;;;;+=,          :-=-;:::::,,,:::::,::;--=-:                     .:-==-;;:,.    \n                       .,,::::::;;;---=+-.      .:-++=;:::::::,,,,::,,::::;=++-:,                 .;===;:::,,.    \n                      .:,,:::::::;;-===++;   .:-==++=-:::;;;;;;:::::,,:::;;=****+-,             .:;;;:::,,,,..    \n                      .:,,:;;;;;--=+*****=:,-=+***+=;::,:;;;;;;;:::,,,,:;;;-+****+=;,          ,;;::,,,,,,,..     \n                      .:,,::;;--++++++***+=+*+++*+=;::,,:;;;--==;::,,...,::;=+++++++=;.       :-=;::,,,,,,,..     \n                      .:,::::;;;=+++****++++++++=-;:::,,:;;;-+=-;::,,...,,::;-=+++=+++-:.   .;+=-;:::,,,,,,..     \n                       ,::;;;--=++******+*+**+=-;;;;;:,,:::;-=-;;;::,. .,::;;;;=**+++++=----=+=-;::::::::,,...    \n                       ,,::;=+*******++=---==-;;;;;;;:,,:::;--;;;;::,..,:::;;;;;=++++++++++++=;;;;;:::,,,,,...    \n                      .:::;=+*+++++=-:,.   .,::;;;;;;:,,:;;=+=-==;::,..,::::;:::;--=+=++*+++++++=-::,,,,,......   \n                      .;::-+++++++-:.         .,;;;;;:,:;==++==*+-;:,,,:;;;;;::::,,,,:;-=+++****=;:;;;:::,,...    \n                      ,---=+++++=-, .,          ,;;---;-+***+++**+-;,,:;;;;;;:,..      .:-=+++++=--==;:::,,...    \n                      ,=***++++=;,  ..          .:;=+++*****+++++++-;:;-;;;;:.           .:-====+==+-::::,,..     \n                     .-+**+++=-:.                .;=+**+==+++==++++++=++=;:,               ,;=++++++=;::,,,..     \n                    .;++++++=-;:.                :+*++-;;:;;;;;;;-=+++**+-,                 ,-+++++++-;:::,..     \n                   :=+++==+++++=:               ;+oo+;,,,,:,,,,,,::-+++++=,                  ,-+++++++-:::,,.     \n                  ,=*++=--+*****=,            ,-***+-,   .,,,,,....:-++++=,                   .:-=====-;;:,,.     \n                 :=+===+==+***+**=:..      .,;+o*+=:.     .....    .;=+**+-                    .,;-===+=;,,.      \n                :=++--=++++++++++*++=-;;;--=*oooo*-,      ..        .:=+**+:                 .:;:;;---+=;::.      \n               .-=--;;-++++++***********oooooooooo*+-:.      .       ,-+*oo+-,              .;==--==-::::::.      \n              .-=-;--=+*********ooooooooooooooo******=;,         .:-==+***oo*+-;,.        .:-++-;;;==:...:;;.     \n              ,-;:;-++++**+++++**oooooo********++****+-:.      .,:-*******ooooo*+=-;,...,:-++=-;:::::,,..,-=:     \n             .;;::;-+*****+++++++*oo**+++************+=;:.    .::;=++++++*ooooooo***+====+++=-----:::::::,:-;.    \n             ;-;---=+*+++=++++++***+**++**+********o*+-;;,   .:;;=+*****++**ooooooo**++++++++++++=;;;;;::,,:-:    \n            ,---====+*++==+****oo*+++*++*******++++=-;;;::. .,::;-+***++++++*****o**++++++++++====-:::,,,,.,;;    \n            ;-;:;;;;;---==+*******+++****++++===-;;;::::,,..,,,::;-=+**+******+++****+++++++++++*+-:,,......::.   \n           ,--;;:::;::::;;-++++++****++====-----;;;;;::,,,,,,,,,:::;-==+********++****++=+******o*+-::,......:,   \n           :-:::::;-;;;;-;=++++***+++-;;;;;;;;;;;;;;;;;:,,,,,,,:::::;;;-=+*+**********++++++++++***+==-;,....,,   \n          .--:;----==+=+++*******+=---;;;;;;;;;;;;;;;:::,,..,,,::::::::----;-=+********+++=-;:;;;-===+=;,,,...,   \n          ;-:,::::;;-=---=++****+=--==--;;;;;;:::::::,,,..  .,,,:::::::;;::::;-++++++***+++-;::::::::::::,....,.  \n         :-;,,,::::::::::;-+**++++=;--;;;;;;;;;;;;::,,,.     .,,:::::::;;;;;;;;--=+++++++**+=----;:,,,.,,.    ..  \n        .--;;--=======---==+**=-;;;;;;;;;;;;;;;;:;::,..       .,,,,::,:::;;;;;;;;;=+**++++*+=-;:::,,,,.           \n        ,--;;--=====--;;;;-===-;;---;::;-;;;;;;:,:,..    ...    .,,,,:,,:::;;;;;;;;-++++++++=;;:,,,,,,..          \n        ;-;::;;;:::,,,,,::;-===++=-:. .::,,,,::,,.  .....,,,..   .,,,::::;;--;;;;;;;-=++*+++=--;::::::,,.         \n       .;-;::::,,,,,,,,:::-==+++-,            .,:,..,,,,,,,,,,..  .:;-==+****+==-----;-=+***+-;:,,,:---;:,.       \n       :;::::::::,::::::;;;;:,:;.              .,::::,:,,,,,,,,,.,;=*ooooooooooo**++=-;;-==++=;::,,:;;::,::,.     \n       :;::::::;;;;;;;;--;,         ,:,:;:.      .,::::,,,,,,,:;-+*ooooooooooooooo**+=--;;;;;--;::::,,....        \n       ,:::::::::;;-=---;.       .:;=+=+++=:,:.     .,::,,,,,;=+*oooooooooooooooooo****+=--;;;;;;;;:::,...        \n      .;:::::::::;---:..    :--;-=+++++++++====;.     :;:,,:-+ooooooooo**********oooooo**+==---;;;;;;::,,.        \n      ,;::::::::;;==:      :+**********+=+****++;.;-: .:;,:-*oooo*ooo**++++++++++*ooooooo*+=--;;;;;;:::,,..       \n      :;;:::::;-=-;;. .,,:;=++++==+****=-=****++=;;++;..::;+oo*******+++++++++++++******oo*+=-:::;;;::::,..       \n      ,;::::::;=+-.  :=+==+++==-;;-==++;:;=+==++++=+*+;.:;=***++++++*+++**++++++*++++***oooo*=;::::;;;;::,,.      \n      ,::::::;-=-,  :-++*++=-;;;:::;;-;,,,,:;;--+**+**=:,=*o*+=;;-++=------;-=++++*++++**oooo*=;:::,:;;;:,,,..    \n      .::::;==-:  .;+++**+=-;;;;::::::,. ....,:;-=+=-=+=;=**+=:,,:;;;:::,,,,:-+++++++===+*****+-;:::,,,::,....    \n      ,;;;-==;,   ;=++==--;;;::::::::,.      .,,:;;::;=+++*+=;:,,,,:::,.   .,;++=====++==++****+-;:,,........     \n      :-;;==:    :=++-;:::::::::::::,.       .,,,,,,,,;+***+-:,,,..,,,,     .:;;;;;;;-+++++++***=;:,,.........    \n      ,-;-=;    ,=**=;::::,,,,,,,,,.         ....  ...:;-==-;:,,.   .,.      ,:::::;;;-=+*++++**+-:,,.....        \n      ,---;..,,;=++=-;;:::,,,,,,,.                   .,,,;:::,.              .,::::::::;-=+++++*+=;:,,...         \n      ;=-, ,-+=+++-;::::::::,...                     .,,......                .,,,,,,:::;;-+*++**+=-;,....        \n     :=;. .-+++++=;:::,,::,,.                         ,,.                      .,,,,,,::;;;=****o**+;,,,...       \n    .;:.  ;=+++=-;::,,,..,,,                           ..                       ...,,,,:::;;=+*+***+-:,,,...      \n    .,  .;+***=;:::,,.......                                                     ......,,:::;=+++***+-:,,,..      \n        ;+++=-;;:::,,......                                                        .....,,,::-+++**o*+=;:,...     \n      .:-++=;:::::,,,,,,.,..                                                        ..,.,,,::;-+++****+-:,,..     \n     ,=++++=;:,,::,,,,,,,,,,.                                                       .:,,,,,,:::-++++**+-::,,.     \n    :-+**+=;:,,,,,,.,,,,,,,,,.                                                      .:,,,,,,,,:;-===+*+=;:,,.     \n   .;=++++-:,,,,,,,....,,,,,,..               .....                                  .,,,,::::,::-=++**+=;:,..    \n  .:-=++=-;::::,,,,.....,,,,,,.              .,,,...                                 .,,,::::,,,,:-=++**+=-:,.    \n  .:-=-;;:::::::,,,.......,,,,,.           .,,,....                                 ..,,,,:::,,,,,:-==+*++-:..    \n  .;--::::::::,,,,,.............          ..,,,....                                 .....,,::::::::-==+**+=;,.    \n  .::::,,,,,,,.,,,,,............          ..:::......                             .......,,::::::::;==++**+=;,.   \n  .,,,,,,,,,,...,,,,,...........        ...,:--:,,,....            ...          .........,,,,,,,:::;===+++++-:.   \n  .,,::,,,.......,,,.............     ..,,,.,;-;:,,.,,,,...        ,,.         ...........,,,,,,,::;===+++++=;.   \n  .,,,::,.............................,,,,,.,:-=-:,,,,,,,,,,.....,:;,..        .............,,,,,:::;=++=++++-:   \n   .,,,,,......    .......,,,:,,,,...,,..,,,,,:=+=-:,,,,,,,,,,,:-==;,...       ...........,,:,,::::::;=+===++-:.  \n   .,,,,,........  ......,,,,,,:::,..,,,,,,,,,:;=*+=:,,,,,,,,:;===;,.....      ............::,,,,,::::-====++-:.  \n   ..,,,,.,::...... .....,,.,.,,,...,,,,,,,,,,,:-+*+=:,,,,,:;=++=;:,......,,    ............,..,,,,,,::;=++++=;,  \n    ..,...,;;,.....................,,,,..,,,,,,:;=+++=;,,,:-++++-:,,......,,.     .................,,,::;-+++=;,  \n    .......:;:..,,...............,,,,,,,,,,,,,:::;=++*+-:;=+*++-;:,,,,......      .................,,,,,,:-+=-;,  \n    .,,.....,...,:..................,,,,,,,,::::::;=+++=-=+++=-::,,.,,......        ...................,,:-==-;,  \n    ..,,..................         .....,,,,,:,::::;-=======-;:,,,,,,,......          ................,,,:;-=-;,  \n    ....,....   ..........          ..,,,,,,,,,,:::::-=++=-;:::,,,,,,,......          ........  ....,,,,,::;--:,  \n    ....,....    .........            .,,,,,,,,:::,:::;--;:,,,::::,,,,.....              ..      ....,,,,,,::;:,  \n    ..,.....      ........              ....,,,::,,,,::,,,,,,,,,,,,,,,....                .         ...,,,,,,::,  \n     ........       .....                 ...,,,,,,,,::,,,,,,,,,,,,,,....               .. ..       ...,,,,,,,,,  \n       .......        ...                   ..,,,,:::::,,,...,,,,,,,...                             ...,...,,,,,  \n       .......                                ..,,::,,,.,...,,..,...                                 ......,,.,,  \n         ....                                   ..,,............                                         ..,,.,.  \n                                                         .....                                            ..,..   \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  \n                                                                                                                  ","colorsB64":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAADIwLS0rKiopJSEfKQAAAAAAAAAxLS0vMTI0NQAAAAAAAAA1MjIxMgAAAAAAAAAAAAAAAAAAAAAAMjAtKiglJSUjIyMeHicnJyosLConJSUlJSksLS8xMgAAAAAAAAAAAAAAAAAAADU1ADU1AAAAAAAAADUxLSsrKiooKSkkKwAAAAAAAAAAADIxMjIyNDUAAAAAAAAAADU0NQAAAAAAAAAAAAAAAAAAAAAAAAA0MCspJSUjISMgIycqLC4uLCopKSUlKistMTQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQyMC0tLS0qKSspKwAAAAAAAAAAADU0NDIyMjQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQvKiUjIyUqKiwsLi8uLCwsLCwtMTQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1NDIyNDAqLC0pLQAAAAAAAAAAAAAANTQ0NQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANTAsLCwuLy8sLC4uLjAyNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANC0pLC8rMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjAwMTIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADItLTAyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},"bouquet":{"cols":132,"rows":130,"cellAspect":0.74,"palette":[[254,240,222],[249,229,211],[250,217,186],[237,226,219],[247,203,222],[250,197,127],[232,209,218],[227,210,175],[240,188,208],[241,171,202],[239,181,127],[237,164,148],[219,193,198],[213,195,159],[214,178,187],[207,180,146],[241,144,164],[222,153,153],[240,117,147],[225,121,135],[210,160,179],[206,158,133],[206,139,165],[206,131,114],[194,158,150],[194,135,152],[191,127,145],[190,124,134],[177,173,145],[165,161,130],[169,138,129],[225,98,126],[189,115,128],[184,117,134],[181,119,136],[181,112,136],[178,112,124],[229,77,110],[200,83,77],[176,104,125],[179,91,86],[217,56,102],[209,35,84],[181,62,61],[181,29,63],[155,126,119],[157,100,112],[115,135,98],[112,121,91],[156,74,82],[129,86,91],[93,108,80],[85,94,73],[151,29,51],[97,51,54],[60,72,53],[55,45,45],[33,33,33],[29,14,14],[24,24,24],[0,24,24],[46,0,6],[0,0,24],[0,0,0]],"chars":"                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    \n                                                                                            .,                                      \n                                    .                                                       ;-:.:-;                                 \n                                    ,:.                                                     :--..:.                                 \n                                     .:,..                                 ,+..,         ,;, ,;:.                                   \n                                      .:,:.                 ,;:          ==.=.;= .      .;;-,...;;.                                 \n                                       ,:::,.,              :=:       ,; ,:  ,.  ==,     ;;;-:,.                                    \n                            ::         .:::,,, ..          ,:;..,,.:,.*%:  .,..==.:; ..  ,;-----:                                   \n                           ;*+-.       ..,,,:, :. .,,    ,=---++**+-:-ooo,:: . :;  ;-;-;. .:;---:                                   \n                           ;*+*=:       ,:,,:,::. :--:  .=+*****++=*+=*o%=+*=:   +;.,----.,  .,                                     \n                           .+*+o+;        ;+++++==+==-==+***==---;;;-+*oo;++***-.=;  ;=--;.                                         \n                            -***o+-   .,,-****+=+o+=-;=*****=-;:;;;;;;=o=:;;;=+*;  ,,.:;--,::::,                  .:::              \n                            ,+o+**+-.   :o*+=--,+%*-=*====++*=;;:;:;=-,;;;;,,::-o-,;;:, ,:::,,,.          ..,,:::;;;.               \n                             -*o+**+- .,+*==---:+o+**-;,,;;-+=::;:;-;;=-,:--=;==**+*-:;,, ,+;        . :.,:,:::;;;,                 \n                             .=**+**+; :o=:;;--:+o**,.:-=:;-;+-:;;-+=**+;=oo***+=++=-;:::;;-=    ,  ,: -::;::,:;;,                  \n                              :+**=*+-.==-+:,..,;*+=+*+o%**+:--:,-***+==*oo*++++*++-;;---;=;::  .;. :;.;::-::,:::                   \n                               ;+*+++-:;+oooo=::,-o*o*+=*o+,:==--+-=++;+oo*==+=====--*++*-*;;-   -= ,-,:;.::;;:,.                   \n                                ;++==-=:*o*oo+-;:=oo+;:;+o*=+oooo*--=+=ooo*+=--:,:;-;===*++;;;;::;*=,-:,:,:,::,.                    \n           .               ,; ,- ,-=-=+-***o=;;:;***=;-;=oooo****ooo;:=*::::--+***-::;;;-*-,:=-::-;=,;;.,,:;-;:.                    \n           ;: .;:         .;-  .: =+*=-+++==:-;;*o*++*===**++********=::;+o-:-;-+=-++-;,;o:;*+;:+=;:,:;::::,,...                    \n         ;;;: :;;,       ,::*:. :+*=oo*=-==-::=+==+++*+**++++=====++**-::=-;-o-:,:-=*+;:=+:o==++=++;;,,,:::;;:.                     \n        .;.,:,:-;,    :  -,,-:.;+*+=oo+;;;-;;:+**-+=+*+-;;-=;;==+*+++*====-::;=%=,;=+*=+*+++==++ooo-:==:;+==...                     \n           :-:,;-. , :-,,, :;,-+*=+==o-;-+;;-;;+*===+*-;;::-=**-==;:;;=+**o+=,;-:,,++==***+=:::;oo=;:;*;=*+-:,                      \n          :-:  :,:::.;-:-- ,+--**+=+-=-:=+++-;:;**--===-:,,*o-;;;;++=+*-+***o*=+-=,++;====+=,;;:+%+:;:--**-,,. ..                   \n           .   ::;;,,;-,:=,-*=+o**=-=++++=-+**--+*++++-;;--+;;-+*-;+*+--++++*o+-;;;*=-;----=---;+*+=*==;++=+*-.-+                   \n               :;;: ,;-+**==+++=+==+o**++*+==++*++**+-;=*o*,;;=*+=--==:;==+*-*+;-,+*-;;::=+*;;-;=-+oooo+-:::=+=-;,:+,               \n               ,:,  .;;;:;=-;;-=--oo**=;;++=-==--;;++-+oooo+:;=**=-;====--==-oo+;=*=;;-=*o+:.==-=-+***o%-,::;-=+*-,,  .             \n                   .;;::=o****;:.=o**+-;;=****-;-;:-=o*++**o=-==*+-====-=-,;*=**;o+;-+*o*=...,,-*--=+**o-;,:;-++*- ;+,,,            \n                   :;::+o+*+=;;::***=-*=--*oo=;;;:::**;;-==*%-;+=;;=++++=--*==*--o==*oo=,.,,,,, ;+=-=+oo=-,:;=+++- ,- .:            \n                   :;,+o***-,:;;**=-==oo++=+**;,-;--*-;;;--+oo;=*+-;;-=-=;-+**=,+**%*-:-=---,,::,=+==+**-,:::-=+=: .  .. .          \n                     ;o**++::;:-o***oooo+=----:;o+;=o*=;;--=+**-==;;;++++**==::;+oo=;:===-==-,:,,.,==+**;;---++=-;...=: ,*,         \n                ,++-;o*++=:,;:,:*o;;:+o*+=---;-+-:..-o**+=--=+o-====--;;;--;--***-;;=;==-=-;=+:,,-=*++*--===++o+-+-:,+;++.          \n                -o++o*+*=;:,:::;+:.-:=o**+==+-+:..,-..++*o+=-=**,,==-==----:;*ooo+:===++-==--+-,,;+o+*o=:---=-+oo+=o=  ,=+          \n               =o-:++***-::::===;:-=,=o**+=+=+=.,*=;+-=;;;+**++o-,,.;ooo*=..+o***o:;+--++====-- ...+++*o+::;::;;=o=::++..;..        \n         .*;.,-o=:;::=++=::;--;-:;;:,=oo*+=-+*-+:;******--.;*o+*-::,,+oo*o+-******=;;=-===-+-;=:.::-==+*o=,,,,::,+;,.,;=*. +-       \n       .=:;: .o*;:;;;;==+;*o*-;:.,:-+=oo*+=+o===--**+++++++-,==*---+-:*o******+=**===***+=+=;-=-;-=;-;-+*+;---:,;=-=-, ,: .;;       \n        -:  ,,;+:;::-:;*++++*oo*==,+o++o*++o+;=;+o*+=--=+o+:, :-=++++*+**++*++==**++ooooo-==;==--;-;=;;=++;--:.,-=o+**.  ,.;=       \n      .+:..:::.-;:::;--*++=--=+**o*+++=+*++o*;-;;**+-=-=***;:=+++------=*+==-=+*==***oo+--;---+=:-;:=-:-=+;-:,.:-===+o:.,. ;,       \n     :.+- :---,;;-=*==*+*+-:;=*oo++*++*-++*ooo+-=*o*===**--=+**=--+o*==***+-=+++=-++*o+=::;----:.;,:+=,:-+;-;::=-++-+o: . ,+:       \n     =: .. .;-=;;++**=+**+;=oo=::===*++*+;*oo*oo-=o*o+o*=-=++-;;*o*+oo=**+++=+++==+**=;-+**+**+=+++---,:-+-++++=+=:-*o: .           \n     -;:....  ,=o*o=;=-*+=*+=;-.:++++*++=+oo**+*o=:+*=+=.-+=-+***=-*o*-o**==-===++**oo+*o***+++++**+=;,::*++=--;;==;+*::.=-         \n      ,.:,.,,,,;---;:-=++=-,;-;,+o*+-=+;=oo*++=-+*=-,;,:-+--=**+--=*oo-++**++-===++**oooo+=-;;;-=++=+-:::==-::::;=*==*,, ;;         \n     .::.    :-=+=:;;+*++-;;--=+**o*-==;+oo*+=---+oo=..;==;*o+=-;=+*o-;:;==*=-=**oooooo*o*=-::::;---;;;;::::-:::--+o+*.             \n      ;+     ;=-=-::-*+-;=-:,-ooo***+===+o*+==----=+o*;;--oo+=;:-**o*,-=;=+***++:;-;=++=,+*=;:,,,:;--;:,,;==+;.:--+o+-              \n            .,;;=+=:-+*-::,,-=+*oo*++**-+o*+==--;;;;-+%=,**+=;,:-+*o-,-+==*oo*o+.,.,,:,,.,=*=;,..:;;:.-,.=o+:,::;=*o+:..            \n        .::;++;;*+-++=*=:::=*=;-;=**+==*=**+=-;;;::;:-+*++=-;::;;=*o;-;=++=*oo*:,,.::::,,,.=*-;..;::;+=-*+;:,:;;-+***;:,.           \n      ,+****++-;::=***++::-==-;:,+**+++*=o*+=;::::,;---=*=-;:,;;;+o*;;;+-;:oo+,,,,.:..,,,:,.;*=:--:-+***=,,:;::=-=*o+,:,..          \n       :***+++=;:;:*o*-*;;;-*+::+oo*+*o*=oo+=-;;:;::;;-:;*-,,:;;;*+;;-+;,:-+;.,,.:.,,,,::::,.=*=+*-:;+oo*++=;::-;;**=++=            \n        :*+**o+;,:*o*+-+=;=-oo;;oo+-+=++=*o*+-:;;;::,,+;;+*;:;;--o=:=*+=;==-...:,,:.,:,:;:,::.-+==-;:=****+=,;*+=:=+o*+=*-,         \n         :**+==+-;+o**+-+--++-++=-;==-;---**=;-;;-;::,++:;-*++-;=*+=-;---;;==:.:;.,:,,:::.,:.:;:++;;;=*=+====*o+::-+=-=+*o*-;.      \n          ,**+++=--*o**+++;+;:%*--;,;=;:,:*=;-;---====++;:;+*=;;;++***=::,.*%=.:,:,,,:::,,:,.:=-=*+;:=o**o**o*==:;==-++++*o+=.      \n           ,+*+-;-;+ooo*++=;,-==**-+*****++;--+==-;-=+==*=;;;==;;;;-=****o=;=;.:,.,. ,:,::,..:*:++-:-++oo***+:,;;;-+*+=++*+:        \n            :+==---;*o*o***=:-==**=++++==-:;:;==+*=++++=+**+=+*-;:;--;-=++*oo+=,,,,,....,,,,.+=:---;;*+=*ooo-,::;;==-==+=;,         \n           ,;--==-;;;-;-=-::-++;*+=+=--;::::::-====-+**+*o**==-:,:::::;;;;-=++**;.:,,,,,,,.,==:;;-**:;o-+**o*:,,;=----==;           \n         .;-;:;---;=:+%--o-=;++=*+=o*=====+--;-++==;:+o*o*o+=*=;;:;;;;;;--;;--=**...,:,. ,;+=:;;;;=*-,=;=****=::;-=--=;.            \n       .;;:,. ;+=-==;-=-+-*o;=*oo+=o**+===-;;-=+==--+*+=o=+o=-=----;====+*-===+**. .:...;++-;;;;--+o=,,::=*-;;-==--++:              \n       ,,      =+++==-;+%+;==-*o=;=oooo***+*+=+=-=+**-;-;:=o*-=*=-----======++*o; .,.:+*+-;;;;-=+oo+;,,::;=;-=----*-.               \n               ,++==+==%*-:**:=%==-==-=oooo+==+==*+=;;---:;***+*+-=-==+++++*ooo=;::.;+*+-----=+*+-::=::,,;-==---=*+                 \n                .;=-;;;===-;-=-=**+;;-=--;;:;-*+=+;::--;;:-**o%=;;++++****oo*;::,*=,*********o*+,..:=;;:;==;-===+*:                 \n                  :===-;;;;---=-;=+=-+=--;-;;--;;:::--=+;=**oo+-:;oo**oooo+=:;:-:=::.-++**+*==:.,,--=+-=---==++**;                  \n                   :;====-;-+;:;:----=--:,;-;:,;:,,;--+*=ooooo-:;*ooo-+==-::==;-**,:.,.,,,,:...,,;=;-+=;;;==+++*,                   \n                     ,-----===---=======-=-;;:,::::;;;-=--=*-;;::+*;,;::;;=::=-.:;.:.,,,.,::::.,;--=-==:--====;.                    \n                       :-----++----;---------===--==----=---;;..;-==:---==::--:=:..,,,,,:::::,.,-++;-----=--;,                      \n                        .;---;++---;;;--;;-----------;;;;---==--,:-*;-++=;;-=: +;:;.,,::::::..,-+-:=+==;-=+;                        \n                          ,--;:++-;;---;-------------;:;-;----==--;;;;;:,:;*-.--,**...,,,,. ,:==::=**o+;==,                         \n                           .;--;-=-;:;;;;;--;---------=+=;----=-===--=--;;:-;.--,;;;:;:::::;==-:;**:++--:,                          \n                             ,--;:==--:::;---;;-----+*o*::--==----;;;;;-===;;-;;-=====-==-==--,;++:;;::.                            \n                               ;--:;-=-=;;;;---=+++****=-------;;;;;;;;-----=====-;-------====--;:---;                              \n                                ,--::;--=--;;-=+**+*+-=-----;;;;;;;;;;;----------;;;----------;,;---,                               \n                                  :-;:;-------+++++=--------;;;;;;;;;;;----------;;;---------;:;--:                                 \n                                   ,;-;;------;::::---------;;;;;;;;;;;;-------;;;----------:;--;,                                  \n                                     ,-;:--------;-;-------;;;;;;;;;;;;-------;;;;--;-----;::;-;                                    \n                                       :;:;--------;;--------;;;;;;;;;;-------;;;--------::;--:                                     \n                                        :=:;;-----;;;;------;;;;;;;;;;;-------;;--------:,;=;.                                      \n                                         ,:;,;-----;;;--------;;;;;;;;-------;;;-------::--:                                        \n                                           .-;;---;--;;------;;;;;;;;;------;;;---;--;;;;;.                                         \n                                            ,;;:;;----;;;----;;;;;;;;;------;;----;;::;-;                                           \n                                             .-;:;----;;;--;;;;;;;;;;;-----;;-----;::;-,                                            \n                                               ;-----;;;---;;;;;;;;;;-----;;-----;;;;-:                                             \n                                                :-------;----;;;;;;;;----;;;----;;;--:.                                             \n                                                 ,------;-----;;;;;;;----;;-----;;--:                                               \n                                                .;:------;----;;;;;;-----;;----;;--,                                                \n                                                =*-------;----;;;;;;----;;----;;--:                                                 \n                                                +*+*------;----;;;;;----;----;;;-:                                                  \n                                                +o*=+=----;----;;;;;---------;;-:                                                   \n                                                :oo*+*-;--------;;-;--------;;-,                                                    \n                                                .*oo*+*-;-------;;-;----;--;;-,                                                     \n                                                 ,ooo***-;-;----;;;---;---;;-:                                                      \n                                                  ;o*o**+,:-----;;;;--;---;-,                                                       \n                                                   =o*o**=;-----;;;;-;;;-;;:                                                        \n                                                    +o***o*+=;---;;---;;;;-=,                                                       \n                                                     ;**oooo*;;;-;;;;;;;-=+*:                                                       \n                                                     .*oo*o*o+++-;;;;===+++=.                                                       \n                                                    :*+*****o*+*+***+***+++;                                                        \n                                                    +o**+=****+oo++*+++=+=-;-:                                                      \n                                                   -o*o+:;-=*+*-+**+-;-;-;-;--.                                                     \n                                                  .**o- :-;=o+o+;=++*=;-==;;;;:                                                     \n                                                  ;**;  --;=**=o+-==++=----;-;:                                                     \n                                                  +*=  ,-;;=oo-+o=-==+*+;;-;;-;                                                     \n                                                 :+*,  ;-;-*oo=-oo=;=+o*=;--:--.                                                    \n                                                 =*=  .-;;-**o+:=oo--=*oo;;-;;-,                                                    \n                                                -++=  ,-;;=*o*+:;*o*=-+*+-;--;;:                                                    \n                                               :*++-  :-;-=**++;;-*o***=;;--;;-;                                                    \n                                              ;*+++:  ;-;==*+++-;-=+++-;----;;;-.                                                   \n                                             ;o*+*+. .-;-==*+++=;==--;;--;---;;-,                                                   \n                                           .=oo***;  .;;-==++++=;-==-----;---;;-;                                                   \n                                          ;*ooo*o*.  :-;=+=+++++--==--------;;;;;                                                   \n                                          ::,-ooo:   ;-;=+==++++-;=+=--------;;;-.                                                  \n                                             ;o*:    ;--=+==++++=;=+=-------;;-;-,                                                  \n                                             -*,    ,-;-=+==+++++--=+=---------;-;                                                  \n                                             ,.     :-;-=++=+++++--++=------;;---;                                                  \n                                                     ;-=+++==+++++-=+=------;;;-;.                                                  \n                                                     :-=+++==+++++--+=-;------;-:                                                   \n                                                     ;-=+===-+++++=;==-;-----;--.                                                   \n                                                     ,-++===-=+++++;----;------,                                                    \n                                                      .-=++=--+++++-;;;;;;---;.                                                     \n                                                         ,::::+++++=    ,,...                                                       \n                                                              =+.,-+.                                                               \n                                                              -:   ..                                                               \n                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    \n                                                                                                                                    ","colorsB64":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4NQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAuHTE4MB4wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANTQ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0HS44NTQ1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgxNDg5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANA81ODQAAAAAAAAAAAA0MDQANS4wNQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4MTQ0OAAAAAAAAAAAAAAAAAAAAAAANyUvAAAAAAAAAAAAABkdOB04MB0AOAAAAAAAADkuLh40Nzg1MDA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANTQxNDQ4NQAAAAAAAAAAAAAAAAAALxczAAAAAAAAADQuADQxAAA1OAAAGR00AAAAAAAwLi4eMDU4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADExAAAAAAAAAAAAODQ0MTU1NAA1OQAAAAAAAAAAAAA2Nik3OTczODY2NwcBMAAAODU4OBkZODAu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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMaJDIlGxwbHBscIg8PDw8PGRsbIiMcIiIjIyQkJCQkJSUlJCUiHBsbGxsbGxsiKCgjIiIiIiIiHCIiLy8kIiIvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzLhovLxsbHBwbGyUvMjIvIhoiIiIiIiIjJSQlJCQlJSUoJSQiIhsbGxsbGyQoKCIiIiIiIhwiHCIvKCIbKDUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMiKDIiGxwiGxwcIiQiKCIbIhwcIiIkJCUlJSUlJSUoKCUiHBsbGxsbJC8oJSIiJSIiIiIbKDIyJSIlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALygyJRsbHBwcIiMjJSgcGxsbHCIiIyQkJSUlJSUlJSQiGxwcHBwcJS8lIiIiIiMiIiIvLygiIzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMXLy8kHCIcHCIkJSgoGhsbIiIiJCUlJSUoKCgoJSQcGxscHBwcKCgiIiIiIiIiHC8yJRcfNwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1MygyKBocHCIjJSUoIxobIiIiIiMlJSUoKCgoJSIcGxsbHCIlKCQcIiIiIyIiMi8cIjMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADcjKC8iHCIkIiIkKCIbHBwcIiQoJSgoJSUlJCIcGxscIigoJSIiIiQiIigoKCQvOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0HygvJSQiIiMjKCgkGxsiIiUoJSUoJSUlJSMiHBsbIygoIyIiIiQkLzIoGy8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOBskLyUiIiIjJSUoIhwlJSUoKCgoKCgoJCIcHBwiKCgiIiIiIiUvLyUcMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvGhwiIiIjJCMjIiIlJSUlKCgoKCglIiIcHCIoKCIiIiMjJC8oJBovAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMxobHCIjIiMoIiIjIyQlKCgoKCglIhwcIiUvJRwiIyMkLygcIjM4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMaIiIbHCIlIxwcHCIlKCgoJSUjIhwbIiUlIyIiIiIoKCIbMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOC4yIiIcIhwiJRwbHCIlJSgoJSUiHBwcIiUlIiIjHCQoIhozAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQcdHBscGxwiJSIcGxwkJSUlJSUiHBwiJSUiIiIjJCgcGzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQcPBxobHCIiIiUcGxwiJCUlJSUiHBwjJSIiIiIkKCUaMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwEHGQ8VIyIiIyUiGxsiJCgoJSUiHCIiIyMiIiIoKBozAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMQQBBw8HIyUbIiIiHBsbIiglIyUiHCIiIyIiIiUoIjQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAcBBAcNBxslHCMjIhwbIiUlIyQiHCIiJSIiJSUbMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQEBAQHBwQbKCIlIhwcHCUoJSIiIiQiIiMlKBwzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAuBAcEBwQNMy8iIhwcHCUlJSUiIiUjIiMoIzMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQEEBAQHGS8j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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVDzc1HQ81AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdMwAAADU1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}};
+
+  // ==========================================================
+  // VIRTUAL STAGE, TIMELINE & PRE-RENDERED GLYPH ATLAS
+  // ==========================================================
+  const VIRTUAL_W = 540;
+  const VIRTUAL_H = 720;
+  const HALF_VW = VIRTUAL_W * 0.5;
+  const HALF_VH = VIRTUAL_H * 0.5;
+  const TAU = Math.PI * 2;
+
+  const SIZE_BUCKETS = [4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 19, 22];
+  const ALPHA_LEVELS = [0.22, 0.48, 0.74, 1.0];
+
+  const CAT_START = 1.2;
+  const BOUQUET_START = 9.8; // Pure black -> Cat (1.2..9.3) -> black breath (9.3..9.8) -> Bouquet (9.8+)
+
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const dedEl = document.getElementById("dedication");
+  const replayBtn = document.getElementById("replay-btn");
+
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let dpr = 1;
+  let stageScale = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.max(1, Math.round(viewW * dpr));
+    canvas.height = Math.max(1, Math.round(viewH * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stageScale = Math.min(viewW / VIRTUAL_W, viewH / VIRTUAL_H);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (t) => {
+    const c = clamp(t, 0, 1);
+    return c * c * (3 - 2 * c);
+  };
+
+  function nearestSize(sz) {
+    let best = SIZE_BUCKETS[0];
+    let bestD = Math.abs(sz - best);
+    for (let i = 1; i < SIZE_BUCKETS.length; i++) {
+      const b = SIZE_BUCKETS[i];
+      const d = Math.abs(sz - b);
+      if (d < bestD) {
+        best = b;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  function hash01(c, r, seed) {
+    let n = (c * 374761393 + r * 668265263 + seed * 1442695041) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // Pre-rendered Glyph Sprite Atlas (zero fillText inside animation loop!)
+  const fontStrings = {};
+  for (const sz of SIZE_BUCKETS) {
+    fontStrings[sz] = `700 ${sz}px "Courier New", Courier, "Lucida Console", monospace`;
+  }
+
+  const glyphCache = new Map();
+  function drawGlyph(ch, r, g, b, sz, x, y, alpha) {
+    if (alpha <= 0.04) return;
+    const rq = r >> 4;
+    const gq = g >> 4;
+    const bq = b >> 4;
+    const szB = nearestSize(sz);
+    const aIdx = alpha >= 0.86 ? 3 : alpha >= 0.60 ? 2 : alpha >= 0.34 ? 1 : 0;
+    const key = `${ch}|${rq}|${gq}|${bq}|${szB}|${aIdx}`;
+
+    let sp = glyphCache.get(key);
+    if (!sp) {
+      const pad = 2;
+      const dim = szB + pad * 2;
+      sp = document.createElement("canvas");
+      sp.width = dim;
+      sp.height = dim;
+      const sctx = sp.getContext("2d");
+      sctx.font = fontStrings[szB];
+      sctx.textAlign = "center";
+      sctx.textBaseline = "middle";
+      sctx.fillStyle = `rgb(${Math.min(255, rq * 16 + 8)},${Math.min(255, gq * 16 + 8)},${Math.min(255, bq * 16 + 8)})`;
+      sctx.globalAlpha = ALPHA_LEVELS[aIdx];
+      sctx.fillText(ch, dim * 0.5, dim * 0.5);
+      if (glyphCache.size < 6500) glyphCache.set(key, sp);
+    }
+    ctx.drawImage(sp, x - sp.width * 0.5, y - sp.height * 0.5);
+  }
+
+  // ==========================================================
+  // DECODE LAYERS & BUILD PER-FLOWER WORLD PARTICLE SYSTEMS
+  // ==========================================================
+  function decodeLayer(raw) {
+    const bin = atob(raw.colorsB64);
+    const colors = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) colors[i] = bin.charCodeAt(i);
+    const lines = raw.chars.split("\n");
+    return {
+      cols: raw.cols,
+      rows: raw.rows,
+      cellAspect: raw.cellAspect,
+      palette: raw.palette,
+      lines,
+      colors,
+    };
+  }
+
+  const catRaw = decodeLayer(ASCII_DATA.cat);
+  const bouquetRaw = decodeLayer(ASCII_DATA.bouquet);
+
+  // Build Cat Heart particle array (world space ~ 420x490)
+  function buildCatParticles(layer) {
+    const worldW = 420;
+    const worldH = worldW * (layer.rows / layer.cols) / layer.cellAspect;
+    const baseSz = (worldW / layer.cols) * 1.18;
+    const pts = [];
+    const { cols, rows, lines, colors, palette } = layer;
+
+    for (let r = 0; r < rows; r++) {
+      const line = lines[r];
+      const base = r * cols;
+      const v = (r + 0.5) / rows;
+      for (let c = 0; c < cols; c++) {
+        const ci = colors[base + c];
+        if (ci === 0) continue;
+        const ch = line[c];
+        if (ch === " ") continue;
+        const u = (c + 0.5) / cols;
+        const [cr, cg, cb] = palette[ci - 1];
+
+        const dHeart = Math.hypot((u - 0.5) * 1.0, (v - 0.62) * 1.15);
+        const dEyes = Math.hypot((u - 0.5) * 0.9, (v - 0.36) * 1.2);
+        const d = Math.min(dHeart, dEyes * 1.05);
+        const revT = 0.08 + d * 2.4 + hash01(c, r, 11) * 0.35;
+
+        pts.push({
+          wx: (u - 0.5) * worldW,
+          wy: (v - 0.52) * worldH,
+          ch,
+          r: cr,
+          g: cg,
+          b: cb,
+          baseSz,
+          revT,
+          dur: 0.42,
+          phase: hash01(c, r, 23) * TAU,
+          swayAmp: 0.65,
+          vx: (hash01(c, r, 5) - 0.5) * 58,
+          vy: -22 - hash01(c, r, 9) * 64,
+          dissDelay: hash01(c, r, 17) * 0.45,
+        });
+      }
+    }
+    return pts;
+  }
+
+  // Hero Pink Lily center in user's bouquet photo: (0.43, 0.455)
+  const HERO_U = 0.43;
+  const HERO_V = 0.455;
+  const BOUQUET_WORLD_W = 460;
+  const BOUQUET_WORLD_H = BOUQUET_WORLD_W * (bouquetRaw.rows / bouquetRaw.cols) / bouquetRaw.cellAspect;
+  const HERO_WX = (HERO_U - 0.5) * BOUQUET_WORLD_W;
+  const HERO_WY = (HERO_V - 0.5) * BOUQUET_WORLD_H;
+
+  // Individual blooms mapped directly from user's uploaded bouquet photo so each flower blooms center-to-petal!
+  const BLOOM_SPECS = [
+    // [u, v, rx, ry, startT, bloomDur]
+    [0.430, 0.455, 0.165, 0.105, 0.25, 2.05], // 0: HERO Pink Lily (blooms first while zoomed in!)
+    [0.600, 0.355, 0.090, 0.072, 2.85, 1.35], // 1: Center-right Yellow Lily
+    [0.395, 0.320, 0.055, 0.044, 3.25, 1.10], // 2: Yellow Daisy above-left of hero lily
+    [0.530, 0.245, 0.078, 0.060, 3.55, 1.30], // 3: Peach Rose
+    [0.640, 0.440, 0.066, 0.055, 3.90, 1.20], // 4: Crimson Rose
+    [0.780, 0.430, 0.145, 0.105, 4.20, 1.55], // 5: Right Pink Lily
+    [0.360, 0.260, 0.130, 0.095, 4.55, 1.45], // 6: Upper-left Pink Lily
+    [0.675, 0.305, 0.058, 0.052, 4.90, 1.15], // 7: Purple Hydrangea
+    [0.265, 0.365, 0.072, 0.062, 5.15, 1.20], // 8: Left Yellow Lily
+    [0.175, 0.360, 0.125, 0.092, 5.45, 1.45], // 9: Far-left Pink Lily
+    [0.670, 0.220, 0.120, 0.082, 5.75, 1.35], // 10: Upper-right Pink Lily
+    [0.490, 0.155, 0.140, 0.076, 6.05, 1.40], // 11: Top-center Pink Lily
+    [0.655, 0.515, 0.070, 0.045, 6.30, 1.10], // 12: Lower-right Purple/Rose accent
+    [0.240, 0.475, 0.075, 0.048, 6.45, 1.10], // 13: Lower-left Baby's-breath/Rose accent
+  ];
+
+  function buildBouquetParticles(layer) {
+    const worldW = BOUQUET_WORLD_W;
+    const worldH = BOUQUET_WORLD_H;
+    const baseSz = (worldW / layer.cols) * 1.18;
+    const pts = [];
+    const { cols, rows, lines, colors, palette } = layer;
+
+    for (let r = 0; r < rows; r++) {
+      const line = lines[r];
+      const base = r * cols;
+      const v = (r + 0.5) / rows;
+      for (let c = 0; c < cols; c++) {
+        const ci = colors[base + c];
+        if (ci === 0) continue;
+        const ch = line[c];
+        if (ch === " ") continue;
+        const u = (c + 0.5) / cols;
+        const [cr, cg, cb] = palette[ci - 1];
+
+        const wx = (u - 0.5) * worldW;
+        const wy = (v - 0.5) * worldH;
+        const jitter = hash01(c, r, 73) * 0.24;
+
+        let revT = 0;
+        let swayAmp = 1.25;
+        let dur = 0.36;
+
+        // Check white/silver satin ribbon bow & trailing tails in lower wrap
+        const mx = Math.max(cr, cg, cb);
+        const mn = Math.min(cr, cg, cb);
+        const lum = (cr + cg + cb) / (3 * 255);
+        const sat = mx > 0 ? (mx - mn) / mx : 0;
+        const isRibbon = v >= 0.65 && lum > 0.54 && sat < 0.22;
+
+        if (isRibbon) {
+          // Ribbon bow knot at (0.45, 0.735) blooms out along loops & tails last!
+          const dKnot = Math.hypot((u - 0.45) * 1.2, (v - 0.735) * 1.1);
+          revT = 9.85 + Math.min(1.65, dKnot * 5.8) + jitter * 0.45;
+          swayAmp = 0.42;
+          dur = 0.38;
+        } else if (v > 0.535) {
+          // Pleated bouquet wrapping paper (upper collar -> lower skirt)
+          const wrapT = clamp((v - 0.535) / 0.42, 0, 1);
+          const centerFold = Math.abs(u - 0.5) * 0.45;
+          revT = 7.35 + wrapT * 2.45 + centerFold + jitter * 0.45;
+          swayAmp = 0.32;
+          dur = 0.40;
+        } else {
+          // Check nearest flower bloom in dome
+          let bestIdx = -1;
+          let bestNorm = 999;
+          for (let k = 0; k < BLOOM_SPECS.length; k++) {
+            const [bu, bv, rx, ry] = BLOOM_SPECS[k];
+            const dx = (u - bu) / rx;
+            const dy = (v - bv) / ry;
+            const ang = Math.atan2(dy, dx);
+            const wobble = k === 0 ? 1.0 + 0.12 * Math.cos(ang * 6.0 - 0.4) : 1.0 + 0.08 * Math.cos(ang * 5.0);
+            const nd = Math.hypot(dx, dy) / wobble;
+            if (nd <= 1.06 && nd < bestNorm) {
+              bestNorm = nd;
+              bestIdx = k;
+            }
+          }
+
+          if (bestIdx >= 0) {
+            const [, , , , startT, bDur] = BLOOM_SPECS[bestIdx];
+            // Center-to-petal-tip progressive bloom!
+            revT = startT + Math.pow(clamp(bestNorm, 0, 1.06), 0.85) * bDur + jitter * 0.45;
+            swayAmp = bestIdx === 0 ? 1.35 : 1.45;
+            dur = bestIdx === 0 ? 0.34 : 0.36;
+          } else {
+            // Outer eucalyptus, ferns, top lily bud & airy baby's breath unfurl outward
+            const domeD = Math.hypot((u - HERO_U) * 0.95, (v - 0.34) * 1.15);
+            revT = 6.20 + clamp((domeD - 0.18) / 0.45, 0, 1) * 1.75 + jitter * 0.55;
+            swayAmp = 1.65;
+            dur = 0.38;
+          }
+        }
+
+        pts.push({
+          wx,
+          wy,
+          ch,
+          r: cr,
+          g: cg,
+          b: cb,
+          baseSz,
+          revT,
+          dur,
+          phase: hash01(c, r, 31) * TAU,
+          swayAmp,
+        });
+      }
+    }
+
+    // Draw back-to-front by reveal time (later outer layers/wrap cleanly overlay)
+    pts.sort((a, b) => a.revT - b.revT);
+    return pts;
+  }
+
+  const catParticles = buildCatParticles(catRaw);
+  const bouquetParticles = buildBouquetParticles(bouquetRaw);
+
+  // ==========================================================
+  // CAMERA KEYFRAMES FOR BOUQUET PHASE (bt = elapsed - BOUQUET_START)
+  // ==========================================================
+  const CAM_KEYS = [
+    [0.0,   HERO_WX,       HERO_WY,       2.15], // Zoomed right onto single Hero Pink Lily
+    [2.5,   HERO_WX,       HERO_WY,       1.95], // Holds close while Hero Lily blooms its petals & stamens
+    [6.2,   HERO_WX * 0.35, -38.0,        1.28], // Smoothly pulling back as surrounding lilies & roses bloom
+    [9.6,   0.0,            2.0,          0.95], // Zooming out further as wrapping paper weaves downward
+    [12.0,  0.0,            12.0,         0.86], // Full bouquet + white ribbon bow settled above dedication
+    [14.0,  0.0,            12.0,         0.86],
+  ];
+
+  function cameraAt(bt) {
+    if (bt <= CAM_KEYS[0][0]) return CAM_KEYS[0].slice(1);
+    const last = CAM_KEYS[CAM_KEYS.length - 1];
+    if (bt >= last[0]) return last.slice(1);
+    for (let i = 0; i < CAM_KEYS.length - 1; i++) {
+      const k0 = CAM_KEYS[i];
+      const k1 = CAM_KEYS[i + 1];
+      if (bt >= k0[0] && bt <= k1[0]) {
+        const u = smoothstep((bt - k0[0]) / (k1[0] - k0[0]));
+        return [lerp(k0[1], k1[1], u), lerp(k0[2], k1[2], u), lerp(k0[3], k1[3], u)];
+      }
+    }
+    return last.slice(1);
+  }
+
+  // ==========================================================
+  // AMBIENT AURA, DRIFTING PETALS, DUST MOTES & CAT HEART MOTES
+  // ==========================================================
+  function buildAuraCanvas() {
+    const c = document.createElement("canvas");
+    c.width = 540;
+    c.height = 720;
+    const g = c.getContext("2d");
+    const grad = g.createRadialGradient(270, 290, 0, 270, 290, 320);
+    grad.addColorStop(0, "rgba(186, 36, 98, 0.28)");
+    grad.addColorStop(0.52, "rgba(186, 36, 98, 0.10)");
+    grad.addColorStop(1, "rgba(2, 1, 2, 0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 540, 720);
+    return c;
+  }
+
+  function buildPetalSprite(rgb, blurAmount) {
+    const sz = 44;
+    const c = document.createElement("canvas");
+    c.width = sz;
+    c.height = sz;
+    const g = c.getContext("2d");
+    const grad = g.createRadialGradient(sz * 0.46, sz * 0.46, 1, sz * 0.5, sz * 0.5, sz * blurAmount);
+    grad.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.92)`);
+    grad.addColorStop(0.52, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.45)`);
+    grad.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+    g.save();
+    g.translate(sz * 0.5, sz * 0.5);
+    g.scale(1.0, 0.58);
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(0, 0, sz * blurAmount, 0, TAU);
+    g.fill();
+    g.restore();
+    return c;
+  }
+
+  const auraCanvas = buildAuraCanvas();
+  const bouquetPetalSprites = [
+    buildPetalSprite([214, 58, 120], 0.42),
+    buildPetalSprite([248, 112, 168], 0.36),
+    buildPetalSprite([224, 34, 114], 0.44),
+  ];
+
+  const driftingPetals = [];
+  for (let i = 0; i < 16; i++) {
+    driftingPetals.push({
+      x: hash01(i, 1, 51) * VIRTUAL_W,
+      y: -40 + hash01(i, 2, 52) * (VIRTUAL_H + 80),
+      vy: 14 + hash01(i, 3, 53) * 18,
+      swayW: 0.7 + hash01(i, 4, 54) * 1.1,
+      swayA: 8 + hash01(i, 5, 55) * 16,
+      phase: hash01(i, 6, 56) * TAU,
+      sc: 0.42 + hash01(i, 7, 57) * 0.50,
+      rot: hash01(i, 8, 58) * TAU,
+      rotV: (hash01(i, 9, 59) * 68 - 34) * (Math.PI / 180),
+      alpha: 0.30 + hash01(i, 10, 60) * 0.45,
+      spriteIdx: i % 3,
+    });
+  }
+
+  const dustMotes = [];
+  for (let i = 0; i < 20; i++) {
+    dustMotes.push({
+      x: hash01(i, 1, 81) * VIRTUAL_W,
+      y: hash01(i, 2, 82) * VIRTUAL_H,
+      vy: -4 - hash01(i, 3, 83) * 8,
+      sz: 1.0 + hash01(i, 4, 84) * 1.5,
+      phase: hash01(i, 5, 85) * TAU,
+    });
+  }
+
+  const catMotes = [];
+  const catMoteCols = ["#e89ca8", "#b9a7e0", "#f0d3a8", "#9cc9e8", "#f3b8c2"];
+  for (let i = 0; i < 16; i++) {
+    catMotes.push({
+      x: 0.08 + ((i * 0.37) % 0.84),
+      y: 0.12 + ((i * 0.53) % 0.76),
+      ch: i % 3 === 0 ? "♥" : "·",
+      col: catMoteCols[i % catMoteCols.length],
+      speed: 0.008 + (i % 5) * 0.003,
+      phase: i * 1.1,
+      size: i % 3 === 0 ? 10 : 12,
+    });
+  }
+
+  function drawAmbientAtmosphere(t, dt, originX, originY, sprites, globalAlpha) {
+    if (globalAlpha <= 0.02) return;
+    for (let i = 0; i < driftingPetals.length; i++) {
+      const p = driftingPetals[i];
+      p.y += p.vy * dt;
+      p.rot += p.rotV * dt;
+      if (p.y > VIRTUAL_H + 40) p.y = -40;
+      const px = originX + (p.x + Math.sin(t * p.swayW + p.phase) * p.swayA - HALF_VW) * stageScale;
+      const py = originY + (p.y - HALF_VH) * stageScale;
+      const sp = sprites[p.spriteIdx];
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha * globalAlpha;
+      const sz = sp.width * p.sc * stageScale;
+      ctx.drawImage(sp, -sz * 0.5, -sz * 0.5, sz, sz);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = "#ffe8b4";
+    for (let i = 0; i < dustMotes.length; i++) {
+      const m = dustMotes[i];
+      m.y += m.vy * dt;
+      if (m.y < -10) m.y = VIRTUAL_H + 10;
+      const tw = 0.25 + 0.75 * Math.abs(Math.sin(t * 1.6 + m.phase));
+      const mx = originX + (m.x - HALF_VW) * stageScale;
+      const my = originY + (m.y - HALF_VH) * stageScale;
+      ctx.globalAlpha = 0.24 * tw * globalAlpha;
+      ctx.beginPath();
+      ctx.arc(mx, my, m.sz * stageScale, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ==========================================================
+  // INTERACTIVE PINCH/DRAG AFTER FULL BOUQUET SETTLES
+  // ==========================================================
+  let elapsed = 0;
+  let lastTs = performance.now();
+  let interactiveReady = false;
+  let userZoom = 1.0;
+  let userPanX = 0.0;
+  let userPanY = 0.0;
+
+  function resetAnimation() {
+    elapsed = 0;
+    userZoom = 1.0;
+    userPanX = 0.0;
+    userPanY = 0.0;
+    interactiveReady = false;
+    dedEl.classList.remove("visible");
+    replayBtn.classList.remove("visible");
+  }
+
+  replayBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    resetAnimation();
+  });
+
+  let pointers = new Map();
+  let lastPinchDist = null;
+  let lastTapTime = 0;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (interactiveReady && pointers.size === 1) {
+      const now = performance.now();
+      if (now - lastTapTime < 280) {
+        if (userZoom > 1.25) {
+          userZoom = 1.0;
+          userPanX = 0;
+          userPanY = 0;
+        } else {
+          userZoom = 2.1;
+          userPanX = HERO_WX;
+          userPanY = HERO_WY;
+        }
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+      }
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const curr = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, curr);
+    if (!interactiveReady) return;
+    if (pointers.size === 1 && userZoom > 1.02) {
+      const sc = userZoom * stageScale;
+      userPanX = clamp(userPanX - (curr.x - prev.x) / sc, -180, 180);
+      userPanY = clamp(userPanY - (curr.y - prev.y) / sc, -220, 220);
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist) {
+        userZoom = clamp(userZoom * (dist / lastPinchDist), 1.0, 3.0);
+        if (userZoom <= 1.02) {
+          userPanX = 0;
+          userPanY = 0;
+        }
+      }
+      lastPinchDist = dist;
+    }
+  });
+
+  const endPtr = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) lastPinchDist = null;
+  };
+  canvas.addEventListener("pointerup", endPtr);
+  canvas.addEventListener("pointercancel", endPtr);
+
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (!interactiveReady) return;
+      e.preventDefault();
+      userZoom = clamp(userZoom * (e.deltaY < 0 ? 1.1 : 0.91), 1.0, 3.0);
+      if (userZoom <= 1.02) {
+        userPanX = 0;
+        userPanY = 0;
+      }
+    },
+    { passive: false }
+  );
+
+  // ==========================================================
+  // PHASE A: CAT HEART RENDER (LIVE GLYPH SPRITES + DISSOLVE)
+  // ==========================================================
+  function renderCatPhase(ct, originX, originY) {
+    const zoom = (1.0 + 0.008 * Math.sin(ct * 1.5)) * stageScale;
+    const margin = 24 * stageScale;
+    const dissStart = 6.1;
+    const dissEnd = 8.1;
+    const dissP = clamp((ct - dissStart) / (dissEnd - dissStart), 0, 1);
+
+    for (let i = 0; i < catParticles.length; i++) {
+      const p = catParticles[i];
+      const age = ct - p.revT;
+      if (age <= 0) continue;
+
+      const prog = clamp(age / p.dur, 0, 1);
+      let dr = p.r, dg = p.g, db = p.b;
+      if (age < 0.24) {
+        const fl = (1 - age / 0.24) * 0.65;
+        dr = Math.round(dr + (255 - dr) * fl);
+        dg = Math.round(dg + (255 - dg) * fl);
+        db = Math.round(db + (255 - db) * fl);
+      }
+
+      let alpha = prog;
+      let ox = 0;
+      let oy = 0;
+      if (dissP > 0) {
+        const dp = clamp((dissP - p.dissDelay) / (1 - p.dissDelay), 0, 1);
+        if (dp >= 1) continue;
+        ox = p.vx * dp * dp;
+        oy = p.vy * dp * dp;
+        alpha *= 1 - dp;
+      }
+
+      const swayX = Math.sin(ct * 1.2 + p.phase) * p.swayAmp;
+      const sx = originX + (p.wx + swayX + ox) * zoom;
+      const sy = originY + (p.wy + oy) * zoom;
+      if (sx < -margin || sx > viewW + margin || sy < -margin || sy > viewH + margin) continue;
+
+      drawGlyph(p.ch, dr, dg, db, p.baseSz * stageScale, sx, sy, alpha);
+    }
+
+    // Floating tiny pastel heart motes
+    const moteAlpha = smoothstep(ct / 1.2) * (1 - dissP);
+    if (moteAlpha > 0.03) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < catMotes.length; i++) {
+        const m = catMotes[i];
+        const tw = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(ct * 2.1 + m.phase));
+        const mx = (m.x + 0.015 * Math.sin(ct * 0.7 + m.phase)) * viewW;
+        const my = ((m.y - ct * m.speed + 10) % 0.82 + 0.08) * viewH;
+        ctx.globalAlpha = moteAlpha * tw * 0.75;
+        ctx.fillStyle = m.col;
+        ctx.font = `400 ${m.size}px "Courier New", monospace`;
+        ctx.fillText(m.ch, mx, my);
+      }
+      ctx.restore();
+    }
+  }
+
+  // ==========================================================
+  // PHASE B: LILY BOUQUET RENDER (SINGLE LILY -> ALL FLOWERS + ZOOM OUT)
+  // ==========================================================
+  function renderBouquetPhase(bt, dt, originX, originY) {
+    // Soft rose aura rising once bouquet opens
+    const auraFade = smoothstep((bt - 4.5) / 3.5);
+    if (auraFade > 0.01) {
+      const pulse = 0.90 + 0.10 * Math.sin(bt * 1.4);
+      ctx.globalAlpha = auraFade * pulse;
+      const aw = VIRTUAL_W * stageScale;
+      const ah = VIRTUAL_H * stageScale;
+      ctx.drawImage(auraCanvas, originX - aw * 0.5, originY - ah * 0.5, aw, ah);
+      ctx.globalAlpha = 1;
+    }
+
+    // Ambient drifting petals & golden dust motes
+    const petalFade = smoothstep((bt - 7.5) / 2.8);
+    if (petalFade > 0.02) {
+      drawAmbientAtmosphere(bt, dt, originX, originY, bouquetPetalSprites, petalFade);
+    }
+
+    if (bt >= 12.2 && !interactiveReady) {
+      interactiveReady = true;
+    }
+
+    const [animX, animY, animZoom] = cameraAt(bt);
+    const camX = interactiveReady ? animX + userPanX : animX;
+    const camY = interactiveReady ? animY + userPanY : animY;
+    const zoom = interactiveReady ? animZoom * userZoom : animZoom;
+    const totalZoom = zoom * stageScale;
+    const margin = 36 * stageScale;
+
+    for (let i = 0; i < bouquetParticles.length; i++) {
+      const p = bouquetParticles[i];
+      const age = bt - p.revT;
+      if (age <= 0) continue;
+
+      const prog = clamp(age / p.dur, 0, 1);
+      let dr = p.r, dg = p.g, db = p.b;
+      if (age < 0.24) {
+        const fl = (1 - age / 0.24) * 0.68;
+        dr = Math.round(dr + (255 - dr) * fl);
+        dg = Math.round(dg + (255 - dg) * fl);
+        db = Math.round(db + (255 - db) * fl);
+      }
+
+      const swayX = Math.sin(bt * 1.25 + p.phase * 0.3 + p.wy * 0.01) * p.swayAmp;
+      const swayY = Math.cos(bt * 0.95 + p.phase * 0.25) * (p.swayAmp * 0.45);
+      const sx = originX + (p.wx + swayX - camX) * totalZoom;
+      const sy = originY + (p.wy + swayY - camY) * totalZoom;
+      if (sx < -margin || sx > viewW + margin || sy < -margin || sy > viewH + margin) continue;
+
+      drawGlyph(p.ch, dr, dg, db, p.baseSz * zoom * stageScale, sx, sy, prog);
+    }
+
+    // Dedication & subtle replay button after bouquet settles
+    if (bt >= 12.2 && !dedEl.classList.contains("visible")) {
+      dedEl.classList.add("visible");
+      setTimeout(() => {
+        if (elapsed - BOUQUET_START >= 12.2) {
+          replayBtn.classList.add("visible");
+        }
+      }, 1100);
+    }
+  }
+
+  // ==========================================================
+  // MAIN 60 FPS LOOP
+  // ==========================================================
+  function frame(now) {
+    const dt = Math.min((now - lastTs) / 1000, 0.05);
+    lastTs = now;
+    elapsed += dt;
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#020102";
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    const originX = viewW * 0.5;
+    const originY = viewH * 0.47;
+
+    if (elapsed >= CAT_START && elapsed < BOUQUET_START) {
+      renderCatPhase(elapsed - CAT_START, originX, originY);
+    } else if (elapsed >= BOUQUET_START) {
+      renderBouquetPhase(elapsed - BOUQUET_START, dt, originX, originY);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
